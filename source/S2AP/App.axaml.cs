@@ -1427,7 +1427,7 @@ public partial class App : Application
         // Avoid overwhelming the game when many cosmetic effects are received at once by processing only 1
         // every 5 seconds.  This also lets the user see effects when logging in asynchronously.
         // TODO: Handle this on game reset as well.
-        WorldProgressionOptions worldProgressOption = (WorldProgressionOptions)int.Parse(Client.Options?.GetValueOrDefault("world_progress_options", WorldProgressionOptions.Vanilla).ToString());
+        WorldProgressionOptions worldProgressOption = (WorldProgressionOptions)int.Parse(Client.Options?.GetValueOrDefault("world_progress_option", "0").ToString());
         if (worldProgressOption == WorldProgressionOptions.OpenWorld)
         {
             Memory.WriteByte(Addresses.CrushGuidebookUnlock, 1);
@@ -1787,7 +1787,8 @@ public partial class App : Application
         var currentTokens = CalculateCurrentTokens();
         var currentGems = Memory.ReadShort(Addresses.TotalGemAddress);
         int goal = int.Parse(Client.Options?.GetValueOrDefault("goal", 0).ToString());
-        WorldProgressionOptions worldProgressOption = (WorldProgressionOptions)int.Parse(Client.Options?.GetValueOrDefault("world_progress_options", WorldProgressionOptions.Vanilla).ToString());
+        WorldProgressionOptions worldProgressOption = (WorldProgressionOptions)int.Parse(Client.Options?.GetValueOrDefault("world_progress_option", "0").ToString());
+        bool isOpenWorldProgress = worldProgressOption == WorldProgressionOptions.OpenWorld;
         if ((CompletionGoal)goal == CompletionGoal.Ripto)
         {
             if (currentOrbs >= _requiredOrbs && (Client.CurrentSession?.Items?.AllItemsReceived?.Where(x => x != null && x.ItemName == "Ripto Defeated").Count() ?? 0) > 0)
@@ -1812,7 +1813,7 @@ public partial class App : Application
         }
         else if ((CompletionGoal)goal == CompletionGoal.HundredPercent)
         {
-            if (currentOrbs >= 64 && (worldProgressOption == WorldProgressionOptions.OpenWorld || currentTalismans >= 14) && currentGems == 10000 && (Client.CurrentSession?.Items?.AllItemsReceived?.Where(x => x != null && x.ItemName == "Ripto Defeated").Count() ?? 0) > 0)
+            if (currentOrbs >= 64 && (isOpenWorldProgress || currentTalismans >= 14) && currentGems == 10000 && (Client.CurrentSession?.Items?.AllItemsReceived?.Where(x => x != null && x.ItemName == "Ripto Defeated").Count() ?? 0) > 0)
             {
                 _hasSubmittedGoal = true;
                 Task.Run(async () =>
@@ -2172,7 +2173,8 @@ public partial class App : Application
      */
     private static Dictionary<string, int> CalculateCurrentTalismans()
     {
-		var isVanillaProgress = (WorldProgressionOptions)Client.Options?.GetValueOrDefault("world_progress_option", WorldProgressionOptions.Vanilla) == WorldProgressionOptions.Vanilla;
+        var worldProgressOption = (WorldProgressionOptions)int.Parse(Client.Options?.GetValueOrDefault("world_progress_option", "0").ToString());
+		var isVanillaProgress = worldProgressOption == WorldProgressionOptions.Vanilla;
         var summerCount = 0;
         var autumnCount = 0;
 		var totalCount = 0;
