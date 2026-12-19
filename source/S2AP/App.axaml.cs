@@ -525,6 +525,13 @@ public partial class App : Application
             _requiredOrbs = int.Parse(Client.Options?.GetValueOrDefault("ripto_door_orbs", 0).ToString());
             bool easyFracture = int.Parse(Client.Options?.GetValueOrDefault("fracture_easy_earthshapers", 0).ToString()) > 0;
 
+            if ((bool)Client.Options?.ContainsKey("enable_open_world"))
+            {
+                int openWorldOption = int.Parse(Client.Options?.GetValueOrDefault("enable_open_world", "0").ToString());
+                WorldProgressionOptions worldProgressOption = openWorldOption == 0 ? WorldProgressionOptions.WorldTalismans : WorldProgressionOptions.OpenWorld;
+                Client.Options?.Add("world_progress_option", (int)worldProgressOption);
+            }
+
             // Set up the list of locations based on player settings.
             GameLocations = Helpers.BuildLocationList(gemsanityIDs: gemsanityIDs ?? new List<int>(), easyFracture: easyFracture);
             GameLocations = GameLocations.Where(x => x != null && !Client.CurrentSession.Locations.AllLocationsChecked.Contains(x.Id)).ToList();
@@ -1633,12 +1640,6 @@ public partial class App : Application
         {
             _deathLinkService = Client.EnableDeathLink();
             _deathLinkService.OnDeathLinkReceived += new DeathLinkService.DeathLinkReceivedHandler(HandleDeathLink);
-        }
-        if ((bool)Client.Options?.ContainsKey("enable_open_world"))
-        {
-            int openWorldOption = int.Parse(Client.Options?.GetValueOrDefault("enable_open_world", "0").ToString());
-            WorldProgressionOptions worldProgressOption = openWorldOption == 0 ? WorldProgressionOptions.WorldTalismans : WorldProgressionOptions.OpenWorld;
-            Client.Options?.Add("world_progress_option", worldProgressOption);
         }
         CheckGoalCondition();
         LevelInGameIDs currentLevel = (LevelInGameIDs)Memory.ReadByte(Addresses.CurrentLevelAddress);
